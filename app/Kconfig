@@ -1,0 +1,54 @@
+# SPDX-License-Identifier: MIT
+
+mainmenu "Nanostack Wi-SUN sample"
+
+choice APP_WISUN_ROLE
+	prompt "Wi-SUN role"
+	default APP_WISUN_ROLE_NODE
+
+config APP_WISUN_ROLE_BORDER_ROUTER
+	bool "Border router"
+	help
+	  Start a Wi-SUN network: border router, EAP-TLS authenticator and
+	  RPL root. Answers every UDP datagram received on APP_UDP_PORT.
+
+config APP_WISUN_ROLE_NODE
+	bool "Node"
+	help
+	  Join a Wi-SUN network as a router node, then send a UDP datagram to
+	  its parent every APP_UDP_PERIOD_MS.
+
+endchoice
+
+config APP_WISUN_NETWORK_NAME
+	string "Wi-SUN network name"
+	default "Wi-SUN-Network"
+	help
+	  Must be the same on the border router and on the nodes.
+
+config APP_WISUN_PAN_ID
+	hex "PAN ID"
+	default 0x1234
+	depends on APP_WISUN_ROLE_BORDER_ROUTER
+
+config APP_UDP_PORT
+	int "UDP port"
+	default 12345
+
+config APP_UDP_PERIOD_MS
+	int "Period of the node UDP datagrams (ms)"
+	default 3000
+	depends on APP_WISUN_ROLE_NODE
+
+config APP_NANOSTACK_HEAP_SIZE
+	int "Nanostack heap size (bytes)"
+	default 65536
+	help
+	  Memory given to the Nanostack allocator (ns_dyn_mem). EAP-TLS needs
+	  most of it during the authentication.
+
+module = APP
+module-str = Nanostack Wi-SUN sample
+source "subsys/logging/Kconfig.template.log_config"
+
+source "Kconfig.zephyr"

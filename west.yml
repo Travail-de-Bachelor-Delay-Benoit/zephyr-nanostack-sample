@@ -1,0 +1,38 @@
+# SPDX-License-Identifier: MIT
+#
+# West manifest of the Nanostack Wi-SUN sample.
+#
+#   west init -m https://github.com/Travail-de-Bachelor-Delay-Benoit/zephyr-nanostack-sample my-workspace
+#   cd my-workspace
+#   west update
+#   git -C zephyr apply ../zephyr-nanostack-sample/patches/zephyr/*.patch
+#
+# Zephyr is pinned to the revision the sample was validated with.
+
+manifest:
+  remotes:
+    - name: zephyrproject-rtos
+      url-base: https://github.com/zephyrproject-rtos
+    - name: tb
+      url-base: https://github.com/Travail-de-Bachelor-Delay-Benoit
+
+  projects:
+    - name: zephyr
+      remote: zephyrproject-rtos
+      revision: ccfd5efa09f9fed814c1947edba2739544b3c901
+      import:
+        # Only the modules the sample needs on TI CC13xx. Add the HAL of
+        # your SoC here to use another board (e.g. hal_stm32, hal_nordic).
+        name-allowlist:
+          - cmsis
+          - cmsis_6
+          - hal_ti
+          - mbedtls-3.6
+
+    - name: zephyr-nanostack
+      remote: tb
+      revision: main
+      path: modules/lib/zephyr-nanostack
+
+  self:
+    path: zephyr-nanostack-sample
